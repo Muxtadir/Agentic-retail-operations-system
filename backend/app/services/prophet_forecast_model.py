@@ -66,8 +66,9 @@ class ProphetForecastModel:
                 df[c] = series.astype(float)
                 usable_extra.append(c)
 
+        effective_yearly_seasonality = bool(self._yearly_seasonality) and len(df) >= 365
         model = Prophet(
-            yearly_seasonality=self._yearly_seasonality,
+            yearly_seasonality=effective_yearly_seasonality,
             weekly_seasonality=self._weekly_seasonality,
             daily_seasonality=False,
         )
@@ -81,11 +82,12 @@ class ProphetForecastModel:
 
         fit_cols = ["ds", "y"] + (["is_holiday"] if holiday_used else []) + usable_extra
         logger.info(
-            "Prophet fit: training_rows=%s date_range=%s..%s horizon_days=%s holiday_regressor=%s extra_regressors=%s",
+            "Prophet fit: training_rows=%s date_range=%s..%s horizon_days=%s yearly_seasonality=%s holiday_regressor=%s extra_regressors=%s",
             len(df),
             df["ds"].min().date(),
             df["ds"].max().date(),
             horizon_days,
+            effective_yearly_seasonality,
             holiday_used,
             usable_extra,
         )
@@ -169,6 +171,7 @@ class ProphetForecastModel:
             "horizon_days": horizon_days,
             "model": "prophet",
             "post_processed": True,
+            "yearly_seasonality_used": effective_yearly_seasonality,
             "holiday_regressor_used": holiday_used,
             "holiday_feature_enabled": holiday_used,
             "association_regressors": usable_extra,

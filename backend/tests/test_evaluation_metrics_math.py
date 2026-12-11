@@ -22,6 +22,7 @@ from app.services.association_forecast_eval import (
     compute_wilcoxon_signed_rank,
     simulate_model_inventory_path,
 )
+from app.services.prophet_forecast_model import ProphetForecastModel
 import pandas as pd
 
 
@@ -211,3 +212,32 @@ def test_wilcoxon_signed_rank_calculation():
     assert w["p_value"] is not None
     assert w["p_value"] < 0.05
     assert w["significant_at_05"] is True
+
+
+def test_prophet_disables_yearly_seasonality_when_history_under_365_days():
+    """Verify yearly_seasonality is disabled for short (<365d) histories and enabled for >=365d."""
+    model = ProphetForecastModel(yearly_seasonality=True, weekly_seasonality=True)
+
+    short_df = pd.DataFrame(
+        {
+            "ds": pd.date_range("2020-01-01", periods=30, freq="D"),
+            "y": [20.0 + (i % 7) * 3.0 for i in range(30)],
+        }
+    )
+    short_out = model.fit_predict(short_df, horizon_days=7)
+    assert short_out.metrics["yearly_seasonality_used"] is False
+    assert len(short_out.predictions) == 7
+    assert [p["ds"] for p in short_out.predictions] == [
+        d.date().isoformat() for d in pd.date_range("2020-01-31", periods=7, freq="D")
+    ]
+    assert all(p["yhat"] >= 0.0 for p in short_out.predictions)
+
+    long_df = pd.DataFrame(
+        {
+            "ds": pd.date_range("2020-01-01", periods=365, freq="D"),
+            "y": [25.0 + (i % 7) * 2.0 for i in range(365)],
+        }
+    )
+    long_out = model.fit_predict(long_df, horizon_days=7)
+    assert long_out.metrics["yearly_seasonality_used"] is True
+    assert len(long_out.predictions) == 7

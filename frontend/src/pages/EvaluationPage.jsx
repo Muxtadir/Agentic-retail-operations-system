@@ -163,9 +163,9 @@ export function EvaluationPage() {
   const aggColumns = useMemo(
     () => [
       {
-        header: "Product / StockCode",
-        accessor: "sku",
-        cell: (row) => (
+        label: "Product / StockCode",
+        key: "sku",
+        render: (row) => (
           <div>
             <strong style={{ cursor: "pointer", color: "var(--accent)" }} onClick={() => setSku(row.sku)}>
               {row.sku}
@@ -179,19 +179,19 @@ export function EvaluationPage() {
         ),
       },
       {
-        header: "Standard MAE",
-        accessor: "baseline_mae",
-        cell: (row) => fmtNumber(row.baseline_mae, 2),
+        label: "Standard MAE",
+        key: "baseline_mae",
+        render: (row) => fmtNumber(row.baseline_mae, 2),
       },
       {
-        header: "Basket MAE",
-        accessor: "basket_mae",
-        cell: (row) => fmtNumber(row.basket_mae, 2),
+        label: "Basket MAE",
+        key: "basket_mae",
+        render: (row) => fmtNumber(row.basket_mae, 2),
       },
       {
-        header: "MAE Change",
-        accessor: "mae_change_pct",
-        cell: (row) => (
+        label: "MAE Change",
+        key: "mae_change_pct",
+        render: (row) => (
           <span
             style={{
               fontWeight: 600,
@@ -209,32 +209,32 @@ export function EvaluationPage() {
         ),
       },
       {
-        header: "WAPE (Std / Bsk)",
-        accessor: "wape",
-        cell: (row) =>
+        label: "WAPE (Std / Bsk)",
+        key: "wape",
+        render: (row) =>
           row.baseline_wape != null && row.basket_wape != null
             ? `${fmtPct(row.baseline_wape * 100, 0)} / ${fmtPct(row.basket_wape * 100, 0)}`
             : "—",
       },
       {
-        header: "Standard RMSE",
-        accessor: "baseline_rmse",
-        cell: (row) => fmtNumber(row.baseline_rmse, 2),
+        label: "Standard RMSE",
+        key: "baseline_rmse",
+        render: (row) => fmtNumber(row.baseline_rmse, 2),
       },
       {
-        header: "Basket RMSE",
-        accessor: "basket_rmse",
-        cell: (row) => fmtNumber(row.basket_rmse, 2),
+        label: "Basket RMSE",
+        key: "basket_rmse",
+        render: (row) => fmtNumber(row.basket_rmse, 2),
       },
       {
-        header: "Stockout (Std / Bsk)",
-        accessor: "stockout",
-        cell: (row) => `${fmtPct(row.baseline_stockout_rate, 0)} / ${fmtPct(row.basket_stockout_rate, 0)}`,
+        label: "Stockout (Std / Bsk)",
+        key: "stockout",
+        render: (row) => `${fmtPct(row.baseline_stockout_rate, 0)} / ${fmtPct(row.basket_stockout_rate, 0)}`,
       },
       {
-        header: "Outcome",
-        accessor: "status",
-        cell: (row) => (
+        label: "Outcome",
+        key: "status",
+        render: (row) => (
           <StatusBadge
             label={row.status === "improved" ? "Improved" : row.status === "worsened" ? "Worsened" : "Tied"}
             tone={row.status === "improved" ? "success" : row.status === "worsened" ? "danger" : "neutral"}
@@ -369,7 +369,7 @@ export function EvaluationPage() {
               <h3 className="card-title" style={{ marginBottom: "0.5rem" }}>
                 Per-Product Benchmark Results (Click a row to inspect in detail)
               </h3>
-              <DataTable columns={aggColumns} data={aggBenchmark.sku_results || []} />
+              <DataTable columns={aggColumns} rows={aggBenchmark.sku_results || []} />
             </div>
           </>
         )}
@@ -500,19 +500,27 @@ export function EvaluationPage() {
               <h3>Rolling Backtest Trajectory</h3>
             </div>
             {series.length > 0 ? (
-              <ChartContainer title="Actual vs Aligned Backtest Forecast" meta="Strict walk-forward predictions with no future regressor leakage.">
-                <ResponsiveContainer width="100%" height="100%">
-                  <LineChart data={series}>
-                    <CartesianGrid stroke="var(--border)" strokeDasharray="3 3" />
-                    <XAxis dataKey="ds" tick={{ fill: "var(--muted)", fontSize: 11 }} />
-                    <YAxis tick={{ fill: "var(--muted)", fontSize: 11 }} />
-                    <Tooltip contentStyle={{ background: "#0f161e", border: "1px solid var(--border)" }} />
-                    <Legend />
-                    <Line type="monotone" dataKey="actual" stroke="#d4a017" dot={false} name="Actual Demand" />
-                    <Line type="monotone" dataKey="forecast" stroke="#5b9fd4" dot={false} name="Forecast" />
-                  </LineChart>
-                </ResponsiveContainer>
-              </ChartContainer>
+              <>
+                <ChartContainer
+                  title="Actual vs Aligned Backtest Forecast"
+                  meta="Strict walk-forward predictions with no future regressor leakage (yearly seasonality disabled when fold history < 365 days)."
+                >
+                  <ResponsiveContainer width="100%" height="100%">
+                    <LineChart data={series}>
+                      <CartesianGrid stroke="var(--border)" strokeDasharray="3 3" />
+                      <XAxis dataKey="ds" tick={{ fill: "var(--muted)", fontSize: 11 }} />
+                      <YAxis tick={{ fill: "var(--muted)", fontSize: 11 }} />
+                      <Tooltip contentStyle={{ background: "#0f161e", border: "1px solid var(--border)" }} />
+                      <Legend />
+                      <Line type="monotone" dataKey="actual" stroke="#d4a017" dot={false} name="Actual Demand" />
+                      <Line type="monotone" dataKey="forecast" stroke="#5b9fd4" dot={false} name="Forecast" />
+                    </LineChart>
+                  </ResponsiveContainer>
+                </ChartContainer>
+                <p className="muted" style={{ fontSize: "0.82rem", marginTop: "0.5rem" }}>
+                  Note: Early folds overlapping the Online Retail II Christmas/New Year closure (Dec 23 – Jan 3 zero-demand stretch) can still produce zero-clipped predictions on 30-day windows before post-holiday demand recovers.
+                </p>
+              </>
             ) : (
               <EmptyState
                 title="Evaluation requires additional historical observations"
