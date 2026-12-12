@@ -223,22 +223,32 @@ cmpe-295a-masters-project/
 │   │   ├── database.py        # SQLAlchemy engine and session management
 │   │   └── main.py            # FastAPI application entrypoint
 │   ├── data/                  # Local data storage (raw dataset files gitignored)
-│   ├── scripts/               # Data loaders (load_online_retail_ii.py, seed scripts)
+│   ├── scripts/               # Data loaders and seed scripts
 │   ├── tests/                 # Unit and integration test suites + run_tests.py
 │   ├── .env.example           # Environment template
 │   └── requirements.txt       # Python dependencies
+│
 ├── frontend/
 │   ├── src/
 │   │   ├── components/        # Reusable UI widgets (cards, tables, charts, alerts)
 │   │   ├── context/           # AuthContext, ViewModeContext (Manager vs Research)
-│   │   ├── hooks/             # Custom React hooks (useForecastDimensions)
+│   │   ├── hooks/             # Custom React hooks
 │   │   ├── pages/             # Dashboard, Products, Sales, Associations, Evaluation, Simulation, Users
 │   │   ├── services/          # Axios API client bindings
-│   │   └── utils/             # Formatters, inventory math, forecastQuality heuristics
+│   │   └── utils/             # Formatters, inventory math, forecast quality heuristics
 │   ├── index.html             # Application HTML shell
 │   ├── package.json           # Node.js dependencies and scripts
 │   └── vite.config.js         # Vite configuration with API proxy
+│
+├── documentation/             # Final project artifacts and presentation materials
+│   ├── Final_Project_Report.pdf
+│   ├── Presentation_1.pptx
+│   ├── Presentation_2.pptx
+│   ├── Project_Abstract.pdf
+│   └── Project_Poster.pdf
+│
 ├── meetings/                  # Official weekly team and advisor meeting records
+│
 ├── docker-compose.yml         # Container definitions for Postgres and API
 ├── .gitignore                 # Enforced exclusions (no secrets, databases, or raw data)
 └── README.md                  # Comprehensive project documentation
